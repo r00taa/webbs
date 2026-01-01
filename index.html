@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Doğum Günün Kutlu Olsun 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce-in {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulse-heart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .fade-in { animation: fade-in .8s ease-out; }
+    .bounce-in { animation: bounce-in .6s ease-out; }
+    .pulse-heart { animation: pulse-heart 1s ease-in-out infinite; }
+    
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: float-up 3s ease-out forwards;
+    }
+    
+    @keyframes float-up {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-800px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-rose-900 text-white overflow-x-hidden">
+
+<div class="max-w-6xl mx-auto p-6">
+
+  <!-- HEADER -->
+  <div class="text-center mb-10 fade-in">
+    <h1 class="text-4xl md:text-6xl font-bold mb-2">
+      💖 Doğum Günün Kutlu Olsun Zeynepim 💖
+    </h1>
+    <p class="text-pink-200 mt-4 text-lg">
+      Sana özel 20 hediyem var. Hepsini tek tek aç 🎁
+    </p>
+    <p class="mt-3 text-pink-300 font-semibold text-xl">
+      📅 2 Ocak 2026
+    </p>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="flex flex-wrap justify-center gap-4 mb-8">
+    <button onclick="addHeart()"
+      class="bg-pink-500 hover:scale-110 transition px-6 py-3 rounded-full font-bold pulse-heart">
+      💖 Kalp Gönder <span id="heartCount"></span>
+    </button>
+
+    <button onclick="toggleNotes()"
+      class="bg-purple-600 hover:scale-110 transition px-6 py-3 rounded-full font-bold">
+      💌 Aşk Notları
+    </button>
+    
+    <button onclick="createMassiveHeartEffect()"
+      class="bg-rose-600 hover:scale-110 transition px-6 py-3 rounded-full font-bold">
+      💕 Kalp Yağmuru
+    </button>
+  </div>
+
+  <!-- LOVE NOTE -->
+  <div id="loveNoteBox" class="hidden bg-gradient-to-r from-pink-500 to-purple-600 rounded-3xl p-6 mb-10 text-center bounce-in">
+    <h3 class="text-2xl font-bold mb-4">💌 Sana Notum</h3>
+    <p id="loveNoteText" class="text-xl mb-4 leading-relaxed"></p>
+    <button onclick="nextNote()" class="bg-white/20 hover:bg-white/30 px-6 py-2 rounded-full transition">
+      Sonraki ➡️
+    </button>
+  </div>
+
+  <!-- GIFTS -->
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4" id="giftsContainer"></div>
+
+  <!-- MODAL -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="bg-gradient-to-br from-pink-500 to-purple-600 rounded-3xl p-8 max-w-lg w-full text-center bounce-in relative">
+      <div class="text-6xl mb-4" id="modalEmoji">🎁</div>
+      <h2 id="modalTitle" class="text-3xl font-bold mb-4"></h2>
+      <p id="modalMessage" class="text-lg mb-6 leading-relaxed"></p>
+      <button onclick="closeModal()" class="bg-white/20 hover:bg-white/30 px-8 py-3 rounded-full font-bold transition">
+        Kapat 💝
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let heartCount = 0;
+  let noteIndex = 0;
+
+  const gifts = [
+    { name: "365 Gün Sevgi", emoji: "💕", message: "Seninle geçirdiğim her gün bir bayram. 365 gün, 365 mutluluk! Her sabah seni görmek için sabırsızlanıyorum. Sen benim günlük dozum, bağımlılığımsın!" },
+    { name: "Sonsuz Playlist", emoji: "🎵", message: "Seninle dinlediğim her şarkı özel. Birlikte sonsuz playlistimiz var! Sen benim en güzel melodimsin. Her şarkı seninle daha anlamlı!" },
+    { name: "Hayallerimiz", emoji: "🌟", message: "Hayallerimi seninle kurmak çok güzel. Birlikte her şeyi başaracağız! Sen benim geleceğimsin. Hayallerimiz el ele büyüyecek!" },
+    { name: "Özel Anlarımız", emoji: "📸", message: "Her fotoğrafımızda mutluluğumuz gözlerimizden okunuyor. Seninle her an bir hatıra! Her kare bir hikaye, her hikaye seni anlatıyor..." },
+    { name: "Sonsuz Destek", emoji: "🤝", message: "Ne olursa olsun, her zaman yanındayım. Sonsuza kadar! Sen asla yalnız değilsin. Sırtını her zaman bana daya!" },
+    { name: "Gülüşün", emoji: "😊", message: "Gülüşün dünyamı aydınlatıyor. En güzel gülüşe sahipsin! Her gülüşünde aşık oluyorum yeniden. Gül ki dünya da gülsün!" },
+    { name: "Aşk & Tutku", emoji: "🔥", message: "Seninle olan her an tutkuyla dolu. Aşkım sonsuza dek! Kalbim sadece senin için atıyor. Her vuruşu senin adını söylüyor!" },
+    { name: "Gece Sohbetleri", emoji: "🌙", message: "Gece sohbetlerimiz bitmez. Seninle konuşmak bir ayrıcalık. Seni dinlemek benim terapim! Saatlerce konuşsak da az gelir..." },
+    { name: "Macera Zamanı", emoji: "✈️", message: "Seninle gidilmedik yer kalmayacak. Hazır ol maceraya! Dünya seninle keşfedilmeyi bekliyor. Her yolculuk seninle bir serüven!" },
+    { name: "Çılgın Planlar", emoji: "⚡", message: "Çılgın fikirlerimizi gerçeğe dönüştüreceğiz. Seninle her şey mümkün! Sen benim süper gücümsün. Birlikte yenilmeziz!" },
+    { name: "Yemek Maceraları", emoji: "🍕", message: "Seninle yemek yemek ayrı bir keyif. Her lokma daha lezzetli! En güzel yemekler bile senin yanında sönük kalır. Mutfak maceraları başlasın!" },
+    { name: "Oyun & Eğlence", emoji: "🎮", message: "Beraber oyun oynamak çok eğlenceli. Takım olarak yenilmeziz! Kazansak da kaybetsek de, seninleyken her şey güzel. En iyi oyun arkadaşım sensin!" },
+    { name: "Sabah Kahveleri", emoji: "☕", message: "Sabah seninle kahve içmek günümü güzelleştiriyor. Sen benim günlük dozum! Kahveden güzel olan tek şey sensin..." },
+    { name: "Paylaşılan Hikayeler", emoji: "📚", message: "Hikayelerimizi birlikte yazmaya devam edeceğiz. Sonsuz sayfalarda! En güzel roman bizim hikayemiz. Her gün yeni bir sayfa..." },
+    { name: "Gün Batımları", emoji: "🌅", message: "Seninle izlediğim her gün batımı bir şiir gibi... Ama sen onlardan daha güzelsin! Seninle her an büyülü..." },
+    { name: "Dans Anları", emoji: "💃", message: "Seninle dans etmek sihirli. Müzik bizim dilimiz! Kollarımda dans ederken zaman duruyor. Her dans bir rüya..." },
+    { name: "Şarkı Söyleme", emoji: "🎤", message: "Şarkı söylerken gözlerinin içine bakmak paha biçilmez. Gözlerin benim favorim şarkım! Seninle düet yapmak cennet gibi..." },
+    { name: "Film Geceleri", emoji: "🎬", message: "Film gecelerimiz vazgeçilmez. Kucağımda uyuyakalman en tatlı an! O an dünya sadece ikimizin. En güzel film sensin..." },
+    { name: "Yıldızlara Bakmak", emoji: "⭐", message: "Yıldızlara bakarken elini tutmak cennet gibi... Ama en parlak yıldız sensin! Seninle her gece özel..." },
+    { name: "El Ele Yürüyüşler", emoji: "👫", message: "El ele yürürken dünya daha güzel. Seninle her yol kısacık! Elini tutmak benim en sevdiğim şey. Sonsuz yürüyüşlere hazır ol!" }
+  ];
+
+  const notes = [
+    "Sabah aklıma gelen ilk şey sensin 🌅 Gözlerimi açtığımda seni düşünüyorum...",
+    "Sen benim en doğru kararımsın 💘 Hayatımın en güzel seçimi!",
+    "Seninle her şey daha güzel ✨ Dünya seninle renkli...",
+    "Gülüşün dünyamı aydınlatıyor 😊 Gül ki ben de gülüm!",
+    "Seni sevmek çok kolay 💕 En doğal hissim bu...",
+    "Kalbim sadece senin için atıyor 💓 Her vuruşu senin adını söylüyor...",
+    "Sen benim evimsin 🏡 Seninle her yer yuva olur...",
+    "Seninle büyümek istiyorum 🌱 Birlikte daha güçlüyüz...",
+    "Sen benim mucizem 🌟 İnanılmaz bir şansım var!",
+    "Her anımız değerli 💎 Seninle geçen zaman altın!"
+  ];
+
+  // Render gifts
+  const container = document.getElementById('giftsContainer');
+  gifts.forEach((gift, i) => {
+    const btn = document.createElement('button');
+    btn.onclick = () => openGift(i);
+    btn.className = 'bg-white/10 hover:bg-white/20 p-5 rounded-2xl transition hover:scale-105 transform';
+    btn.innerHTML = `
+      <div class="text-4xl mb-2">${gift.emoji}</div>
+      <div class="font-bold text-sm">Hediye #${i+1}</div>
+      <div class="text-xs text-pink-200 mt-1">${gift.name}</div>
+    `;
+    container.appendChild(btn);
+  });
+
+  function addHeart() {
+    heartCount++;
+    document.getElementById("heartCount").innerText = `(${heartCount})`;
+    createHeartEffect(5);
+  }
+
+  function toggleNotes() {
+    const box = document.getElementById("loveNoteBox");
+    box.classList.toggle("hidden");
+    if (!box.classList.contains("hidden")) {
+      document.getElementById("loveNoteText").innerText = notes[noteIndex];
+      createHeartEffect(3);
+    }
+  }
+
+  function nextNote() {
+    noteIndex = (noteIndex + 1) % notes.length;
+    document.getElementById("loveNoteText").innerText = notes[noteIndex];
+    createHeartEffect(2);
+  }
+
+  function openGift(i) {
+    document.getElementById("modal").classList.remove("hidden");
+    document.getElementById("modalTitle").innerText = gifts[i].name;
+    document.getElementById("modalMessage").innerText = gifts[i].message;
+    document.getElementById("modalEmoji").innerText = gifts[i].emoji;
+    createHeartEffect(10);
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.add("hidden");
+  }
+
+  function createHeartEffect(count = 10) {
+    const hearts = ['💖', '💕', '💗', '💓', '💝', '💘', '❤️', '💞'];
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const heart = document.createElement('div');
+        heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.className = 'floating-heart';
+        heart.style.fontSize = Math.random() * 30 + 25 + 'px';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.top = window.innerHeight + 20 + 'px';
+        document.body.appendChild(heart);
+        
+        setTimeout(() => heart.remove(), 3000);
+      }, i * 100);
+    }
+  }
+
+  function createMassiveHeartEffect() {
+    createHeartEffect(30);
+  }
+
+  // Welcome effect
+  window.onload = function() {
+    setTimeout(() => createHeartEffect(15), 500);
+  }
+</script>
+
+</body>
+</html>
